@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Vote - Enterprise Edition</title>
+    <link rel="stylesheet" href="./vote.css">
+</head>
+<body>
+
+    <!-- ======================================================== -->
+    <!-- MAIN APPLICATION NAVBAR                                  -->
+    <!-- ======================================================== -->
+    <div id="appNavbar" class="navbar" style="display:none;">
+        <div class="brand-title" id="navSystemTitle">ACADEMIC VOTE</div>
+        <div class="nav-links" id="navbarLinksContainer">
+            <!-- Rendered Dynamically based on login privileges -->
+        </div>
+        <button class="btn btn-danger" onclick="logoutSession()">Logout 🚪</button>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 1: UNIVERSAL SECURE GATEWAY (LOGIN)                 -->
+    <!-- ======================================================== -->
+    <div id="viewLogin" class="screen active">
+        <div style="max-width: 460px; margin: 80px auto;" class="panel">
+            <div class="brand-title" style="font-size:32px; text-align:center; margin-bottom:10px;">ACADEMIC VOTE</div>
+            <p style="color: var(--text-muted); text-align:center; font-size:14px; margin-bottom:30px;">Secure Management & Voting Framework</p>
+            
+            <div class="form-group">
+                <label>Username / Email</label>
+                <input type="text" id="loginUser" placeholder="Enter credential identity">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            
+            <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="handleAuthenticationGateway()">Secure Authenticate 🚀</button>
+            <div style="margin-top:20px; padding:12px; background:rgba(0,0,0,0.2); border-radius:8px; font-size:12px; color:var(--text-muted)">
+                <b>Manager Access:</b> manager@vote.com | manager123<br>
+                <b>Auditor Access:</b> auditor@vote.com | auditor123
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 2: EXECUTIVE MONITORING DASHBOARD                   -->
+    <!-- ======================================================== -->
+    <div id="viewDashboard" class="screen">
+        <div class="round-indicator" id="dashRoundLabel">Current Timeline: Round 1</div>
+        
+        <div class="grid-2">
+            <!-- Live Vote Analytics (Standing Panel) -->
+            <div class="panel">
+                <div class="panel-header">Live Election Standings (Graph Analytical)</div>
+                <div id="dashboardLiveProgressArea"></div>
+            </div>
+
+            <!-- Custom Notification and Dynamic Stats Hub -->
+            <div class="panel">
+                <div class="panel-header">System Live Telemetry</div>
+                <div id="systemNotificationBox" style="margin-bottom:15px; padding:12px; background:rgba(239,68,68,0.1); border-radius:10px; border-left:4px solid var(--danger); display:none;"></div>
+                <div class="grid-2" id="dashboardCounterCards">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 3: CANDIDATES EXECUTIVE MANAGER                     -->
+    <!-- ======================================================== -->
+    <div id="viewCandidates" class="screen">
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tabCandForm" onclick="toggleSubTabs('Cand', 'Form')">Register Candidate</button>
+            <button class="tab-btn" id="tabCandList" onclick="toggleSubTabs('Cand', 'List')">Registered Candidates</button>
+        </div>
+
+        <!-- Tab Content A: Form -->
+        <div id="panelCandForm" class="panel" style="max-width: 700px;">
+            <div class="panel-header" id="candFormHeaderTitle">Register New Candidate Profile</div>
+            <input type="hidden" id="editCandIdx" value="-1">
+            
+            <div class="form-group">
+                <label>Candidate Full Name</label>
+                <input type="text" id="candName">
+            </div>
+            <div class="form-group">
+                <label>Faculty / Departament</label>
+                <input type="text" id="candFaculty">
+            </div>
+            <div class="form-group">
+                <label>Candidate Profile Image</label>
+                <input type="file" id="candImageFile" accept="image/*">
+            </div>
+
+            <!-- Manager Custom Structural Fields Dynamic Container -->
+            <div id="customFieldsCandContainer"></div>
+
+            <button class="btn btn-success" onclick="commitCandidateData()">Save Candidate Dataset ✓</button>
+        </div>
+
+        <!-- Tab Content B: Grid List -->
+        <div id="panelCandList" class="card-grid" style="display:none;">
+            <!-- Rendered beautifully dynamically -->
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 4: VOTERS AUDIT MANAGER                             -->
+    <!-- ======================================================== -->
+    <div id="viewVoters" class="screen">
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tabVoterForm" onclick="toggleSubTabs('Voter', 'Form')">Register Voter</button>
+            <button class="tab-btn" id="tabVoterList" onclick="toggleSubTabs('Voter', 'List')">Registered Voters</button>
+        </div>
+
+        <!-- Tab Content A: Form -->
+        <div id="panelVoterForm" class="panel" style="max-width: 700px;">
+            <div class="panel-header" id="voterFormHeaderTitle">Register Digital Voter Identity</div>
+            <input type="hidden" id="editVoterIdx" value="-1">
+
+            <div class="form-group">
+                <label>Access Username</label>
+                <input type="text" id="voterUsername">
+            </div>
+            <div class="form-group">
+                <label>Access Password</label>
+                <input type="text" id="voterPassword">
+            </div>
+            <div class="form-group">
+                <label>Sequence-Enforced Student ID</label>
+                <input type="text" id="voterSequenceId" placeholder="Example: 000001">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Issued Production Date</label>
+                    <input type="date" id="voterProdDate">
+                </div>
+                <div class="form-group">
+                    <label>Enforced Expiration Date</label>
+                    <input type="date" id="voterExpDate">
+                </div>
+            </div>
+
+            <!-- Voter Custom Structural Fields Dynamic Container -->
+            <div id="customFieldsVoterContainer"></div>
+
+            <button class="btn btn-success" onclick="commitVoterData()">Save Voter Identity ✓</button>
+        </div>
+
+        <!-- Tab Content B: Grid List -->
+        <div id="panelVoterList" class="card-grid" style="display:none;">
+            <!-- Rendered dynamically -->
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 5: SECURITY CONTROL & PREFERENCES CONFIGURATOR      -->
+    <!-- ======================================================== -->
+    <div id="viewSettings" class="screen">
+        
+        <!-- Tabbed Menu Sub Toggle Buttons -->
+        <div class="settings-menu-grid">
+            <button class="btn btn-secondary" onclick="scrollToPanel('secCandidatesManagement')">1. Candidates Config</button>
+            <button class="btn btn-secondary" onclick="scrollToPanel('secVotersManagement')">2. Voters Config</button>
+            <button class="btn btn-secondary" onclick="scrollToPanel('secTimeLockManagement')">3. Time & Lock</button>
+            <button class="btn btn-secondary" onclick="scrollToPanel('secSequenceManagement')">4. Sequence Monitor</button>
+            <button class="btn btn-secondary" onclick="scrollToPanel('secAccountManagement')">5. Accounts & Roles</button>
+            <button class="btn btn-secondary" onclick="scrollToPanel('secDynamicSchemaManagement')">6. Dynamic Inputs Schema</button>
+        </div>
+
+        <div class="grid-2">
+            <!-- 1. Candidates Bulk Selector -->
+            <div class="panel" id="secCandidatesManagement">
+                <div class="panel-header">1. Candidates Advanced Management</div>
+                <button class="btn btn-danger btn-sm" style="width:100%; margin-bottom:15px;" onclick="executeMassDelete('Candidates')">Purge All Candidates Dataset (Delete All)</button>
+                <div class="responsive-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;"><input type="checkbox" onclick="toggleMassCheckboxGroup('candGroup', this)"></th>
+                                <th>Candidate Full Identity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBulkCandidatesBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-danger btn-sm" style="margin-top:12px;" onclick="deleteSelectedBulkGroup('candGroup')">Delete Selected Elements</button>
+            </div>
+
+            <!-- 2. Voters Bulk Selector -->
+            <div class="panel" id="secVotersManagement">
+                <div class="panel-header">2. Voters Advanced Management</div>
+                <button class="btn btn-danger btn-sm" style="width:100%; margin-bottom:15px;" onclick="executeMassDelete('Voters')">Purge All Voters Database (Delete All)</button>
+                <div class="responsive-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;"><input type="checkbox" onclick="toggleMassCheckboxGroup('voterGroup', this)"></th>
+                                <th>Voter Profile Entity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBulkVotersBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-danger btn-sm" style="margin-top:12px;" onclick="deleteSelectedBulkGroup('voterGroup')">Delete Selected Elements</button>
+            </div>
+
+            <!-- 3. Lockable Time Framework Control -->
+            <div class="panel" id="secTimeLockManagement">
+                <div class="panel-header">3. Election Timeline & Security Lock</div>
+                <div id="labelTimeLockOverlayStatus" style="display:none; color:var(--warning); font-weight:700; margin-bottom:12px;">🔒 Configuration Framework is Locked by Security Policy!</div>
+                <div class="form-group">
+                    <label>Deadline System Timestamp</label>
+                    <input type="datetime-local" id="configDeadlineTimestamp">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-success" id="btnLockTimeConfig" onclick="commitAndLockElectionTime()">Apply & Lock Configuration 🔒</button>
+                    <button class="btn btn-warning" id="btnUnlockTimeConfig" style="display:none;" onclick="breakSecurityLockTimeConfig()">Unlock Framework 🔓</button>
+                    <button class="btn btn-danger" id="btnForceTerminateRound" onclick="forceTerminateActiveRoundTimeline()">Early Force Close Round ⏱️</button>
+                </div>
+            </div>
+
+            <!-- 4. Realtime Sequence ID Tracker -->
+            <div class="panel" id="secSequenceManagement">
+                <div class="panel-header">4. Sequence Audit & Telemetry Tracker</div>
+                <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:12px; border:1px solid var(--border);">
+                    <p style="margin-bottom:10px; font-size:15px;">Total Logged Voters Entities: <b id="lblTelemetryTotalVoters" style="color:var(--primary);">0</b></p>
+                    <p style="font-size:15px;">Next Strict Auto-Expected ID: <code id="lblTelemetryNextId" style="color:var(--success); font-weight:700;">000001</code></p>
+                </div>
+            </div>
+
+            <!-- 5. Credentials & Administration Roles -->
+            <div class="panel" id="secAccountManagement">
+                <div class="panel-header">5. Administrative Account & Authorization Roles</div>
+                <div class="form-group">
+                    <label>Active Account Email</label>
+                    <input type="text" id="inputActiveMgrEmail" value="manager@vote.com">
+                </div>
+                <div class="form-group">
+                    <label>Active Account Password</label>
+                    <input type="password" id="inputActiveMgrPass" value="manager123">
+                </div>
+                <button class="btn btn-primary" style="width:100%; margin-bottom:20px;" onclick="updatePrimaryManagerAccountCredentials()">Update Core Credentials</button>
+                
+                <h4 style="font-size:14px; margin-bottom:10px; color:var(--text-muted);">Provision Secondary Staff Account Role</h4>
+                <div class="form-group">
+                    <label>Account Level Role Type</label>
+                    <select id="selectNewRoleType">
+                        <option value="manager">Co-Manager (Full Privileges)</option>
+                        <option value="auditor">Auditor / Accountant (Read Only Restriction)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Staff Identification User / Email</label>
+                    <input type="text" id="inputNewStaffUser">
+                </div>
+                <div class="form-group">
+                    <label>Staff Identification Access Password</label>
+                    <input type="text" id="inputNewStaffPass">
+                </div>
+                <button class="btn btn-success" style="width:100%;" onclick="provisionNewStaffAuthorizedAccount()">Provision Staff Member Account ✓</button>
+            </div>
+
+            <!-- 6. Metadata Dynamic Schema Injector -->
+            <div class="panel" id="secDynamicSchemaManagement">
+                <div class="panel-header">6. Custom Metadata Schema Fields Injector</div>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Dynamically extend database rows by appending newly custom fields schemas to forms runtime.</p>
+                
+                <div class="form-group">
+                    <label>Target System Entity</label>
+                    <select id="schemaTargetEntity">
+                        <option value="Voter">Append Field to Voter Entity</option>
+                        <option value="Candidate">Append Field to Candidate Entity</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Field Name Key (Label Display)</label>
+                    <input type="text" id="schemaFieldName" placeholder="e.g. Phone Number, Description">
+                </div>
+                <div class="form-group">
+                    <label>Field Input Format Structure</label>
+                    <select id="schemaFieldType">
+                        <option value="text">Standard Text Field Box</option>
+                        <option value="tel">Telephone / Numeric Input Box</option>
+                        <option value="textarea">Large Paragraph Description Box</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="injectNewDynamicMetadataFieldSchema()">Inject Dynamic Structural Field ✓</button>
+            </div>
+        </div>
+
+        <!-- 7. Trash Recovery Vault System -->
+        <div class="panel" id="secTrashBinVault" style="margin-top:25px;">
+            <div class="panel-header">♻️ Isolated Safe Trash Recovery Vault</div>
+            <div class="responsive-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Original Entity Object Class</th>
+                            <th>Identity Key Content Name</th>
+                            <th>Execution Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableTrashBinVaultBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW 6: UTILITIES EXTENSION HUB (NOTE & CALC)            -->
+    <!-- ======================================================== -->
+    <div id="viewUtilities" class="screen">
+        <div class="grid-2">
+            <!-- Professional Dynamic Multitasking Notes Workspace -->
+            <div class="panel">
+                <div class="panel-header">Administrative Multi-Window Notebook Workspace</div>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <button class="btn btn-primary btn-sm" onclick="triggerNoteModalWorkflow('New')">＋ Create New Isolated Note</button>
+                    <button class="btn btn-secondary btn-sm" onclick="triggerNoteModalWorkflow('Open')">📂 Open Saved Notes Directory</button>
+                </div>
+
+                <!-- Dynamic Note Editing Window Framework Box -->
+                <div id="noteWorkspaceActiveWindow" style="display:none; background:rgba(0,0,0,0.2); padding:20px; border-radius:12px; border:1px solid var(--border);">
+                    <div class="form-group">
+                        <label>Note Window Name Identifier</label>
+                        <input type="text" id="txtActiveNoteTitle" placeholder="Enter window unique name">
+                    </div>
+                    <div class="form-group">
+                        <label>Body Content Stream Workspace</label>
+                        <textarea id="txtActiveNoteContent" rows="8" placeholder="Type data stream here..."></textarea>
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="saveActiveNotebookWindowToDisk()">Save Document Struct state ✓</button>
+                </div>
+
+                <!-- Note Selection Floating Vault Overlay Directory -->
+                <div id="noteDirectoryModalVault" style="display:none; margin-top:15px; max-height:200px; overflow-y:auto; background:#0b0f19; padding:15px; border-radius:10px;">
+                    <h4 style="font-size:14px; margin-bottom:10px;">Saved Notes Register File Storage:</h4>
+                    <ul id="noteDirectoryListContainer" style="list-style:none;"></ul>
+                </div>
+            </div>
+
+            <!-- Mathematical Matrix Utility Component (Calculator) -->
+            <div class="panel">
+                <div class="panel-header">Mathematical Matrix Utility Component</div>
+                <div class="calc-box">
+                    <input type="text" id="calcDisplay" class="calc-screen" readonly value="0">
+                    <div class="calc-buttons">
+                        <button class="calc-btn" onclick="clearCalculatorDisplay()">C</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('/')">/</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('*')">*</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('-')">-</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('7')">7</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('8')">8</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('9')">9</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('+')">+</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('4')">4</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('5')">5</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('6')">6</button>
+                        <button class="calc-btn" onclick="executeCalculatorCompute()">=</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('1')">1</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('2')">2</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('3')">3</button>
+                        <button class="calc-btn" onclick="pushCalculatorToken('0')">0</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- JAVASCRIPT CORE APPLICATION CORE ENGINE                  -->
+    <!-- ======================================================== -->
+    <script>
+        // System Application Memory In-Memory Structures
+        let databaseCandidates = [];
+        let databaseVoters = [];
+        let databaseTrashBinVault = [];
+        let systemNotesDiskStorage = {};
+        
+        let schemaCustomFieldsRegister = { Voter: [], Candidate: [] };
+        let authorizedStaffAccounts = [
+            { email: "manager@vote.com", pass: "manager123", role: "manager" },
+            { email: "auditor@vote.com", pass: "auditor123", role: "auditor" }
+        ];
+
+        let activeSystemRoundTracker = 1;
+        let activeElectionDeadlineTimestamp = "";
+        let isConfigTimeLocked = false;
+        let sessionStorageActiveUserRole = null;
+        let countdownClockThreadReference = null;
+
+        // View Layout Direct Router
+        function navigateToActiveScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            // Highlight Navbar link indicators accurately
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if(screenId === 'viewDashboard') document.getElementById('lnkNavDash')?.classList.add('active');
+            if(screenId === 'viewCandidates') document.getElementById('lnkNavCand')?.classList.add('active');
+            if(screenId === 'viewVoters') document.getElementById('lnkNavVoter')?.classList.add('active');
+            if(screenId === 'viewSettings') document.getElementById('lnkNavSet')?.classList.add('active');
+            if(screenId === 'viewUtilities') document.getElementById('lnkNavUtil')?.classList.add('active');
+        }
+
+        // Sub-Tab Navigation Toggle Handler
+        function toggleSubTabs(entityType, targetLayout) {
+            document.getElementById(`tab${entityType}Form`).classList.remove('active');
+            document.getElementById(`tab${entityType}List`).classList.remove('active');
+            document.getElementById(`panel${entityType}Form`).style.display = 'none';
+            document.getElementById(`panel${entityType}List`).style.display = 'none';
+
+            document.getElementById(`tab${entityType}${targetLayout}`).classList.add('active');
+            let panelElement = document.getElementById(`panel${entityType}${targetLayout}`);
+            panelElement.style.display = targetLayout === 'Form' ? 'block' : (entityType === 'Cand' ? 'grid' : 'grid');
+        }
+
+        // Authentication Middleware Router
+        function handleAuthenticationGateway() {
+            let userFieldVal = document.getElementById('loginUser').value.trim();
+            let passFieldVal = document.getElementById('loginPass').value.trim();
+
+            if(!userFieldVal || !passFieldVal) { alert("Authorization error: Inputs cannot be empty empty empty."); return; }
+
+            // 1. Scan Privilege Admin Staff Matrix Accounts
+            let staffMatch = authorizedStaffAccounts.find(st => st.email === userFieldVal && st.pass === passFieldVal);
+            if(staffMatch) {
+                sessionStorageActiveUserRole = staffMatch.role;
+                buildNavbarMenuElementsStructure(staffMatch.role);
+                document.getElementById('appNavbar').style.display = 'flex';
+                navigateToActiveScreen('viewDashboard');
+                executeGlobalUIRenderPipeline();
+                return;
+            }
+
+            // 2. Scan Enforced Voter Matrix Registry
+            let voterMatch = databaseVoters.find(vt => vt.username === userFieldVal && vt.password === passFieldVal);
+            if(voterMatch) {
+                // Check Access Token Expiration Dates Policies
+                let currentEpoch = new Date();
+                let expEpoch = new Date(voterMatch.expDate);
+                if(currentEpoch > expEpoch) {
+                    alert("Security Failure: Access profile authentication has expired! Please contact administrator registry.");
+                    return;
+                }
+
+                // Check Multiple Re-Voting Security Constraints
+                if(voterMatch.votedRoundToken === activeSystemRoundTracker) {
+                    alert(`Access Forbidden: Identity has already ballot casted in active Round ${activeSystemRoundTracker}.`);
+                    return;
+                }
+
+                executeVoterBallotCastingConsoleView(voterMatch);
+                return;
+            }
+
+            alert("Authorization Refused: Access identity matches no cryptographic entry in records.");
+        }
+
+        // Dynamically build user-centric application menus
+        function buildNavbarMenuElementsStructure(roleCode) {
+            let container = document.getElementById('navbarLinksContainer');
+            if(roleCode === 'manager') {
+                container.innerHTML = `
+                    <button class="nav-btn active" id="lnkNavDash" onclick="navigateToActiveScreen('viewDashboard')">📊 Dashboard Hub</button>
+                    <button class="nav-btn" id="lnkNavCand" onclick="navigateToActiveScreen('viewCandidates')">👤 Candidates Engine</button>
+                    <button class="nav-btn" id="lnkNavVoter" onclick="navigateToActiveScreen('viewVoters')">👥 Voters Database</button>
+                    <button class="nav-btn" id="lnkNavSet" onclick="navigateToActiveScreen('viewSettings')">⚙️ System Controls</button>
+                    <button class="nav-btn" id="lnkNavUtil" onclick="navigateToActiveScreen('viewUtilities')">🛠️ Tooling App</button>
+                `;
+            } else if(roleCode === 'auditor') {
+                // Restrict read-only auditor view parameters strictly
+                container.innerHTML = `
+                    <button class="nav-btn active" id="lnkNavDash" onclick="navigateToActiveScreen('viewDashboard')">📊 Live Standings Hub (Read Only)</button>
+                `;
+            }
+        }
+
+        // File Conversion Helper Binary Block Engine
+        function convertImageFileToBase64DataString(inputNode, resolutionCallback) {
+            if (inputNode.files && inputNode.files[0]) {
+                let readerObject = new FileReader();
+                readerObject.onload = function(ev) { resolutionCallback(ev.target.result); };
+                readerObject.readAsDataURL(inputNode.files[0]);
+            } else {
+                resolutionCallback(null);
+            }
+        }
+
+        // Candidates Controller Processing Methods
+        function commitCandidateData() {
+            if(sessionStorageActiveUserRole === 'auditor') { alert("Access Denied: Auditors cannot alter dataset states."); return; }
+            let name = document.getElementById('candName').value.trim();
+            let fac = document.getElementById('candFaculty').value.trim();
+            let fileNode = document.getElementById('candImageFile');
+            let workingIdx = parseInt(document.getElementById('editCandIdx').value);
+
+            if(!name || !fac) { alert("Input Error: Core identification arguments missing."); return; }
+
+            // Extract values parsed inside dynamic schema elements injected structural forms
+            let customizedObjectDataStore = {};
+            schemaCustomFieldsRegister.Candidate.forEach(field => {
+                customizedObjectDataStore[field.key] = document.getElementById(`dynCandField_${field.key}`).value;
+            });
+
+            convertImageFileToBase64DataString(fileNode, function(compiledBase64) {
+                let computedImg = compiledBase64 || (workingIdx > -1 ? databaseCandidates[workingIdx].img : "https://via.placeholder.com/300x200/131c2e/64748b?text=Profile+Identity");
+
+                if(workingIdx === -1) {
+                    databaseCandidates.push({ name: name, faculty: fac, img: computedImg, voteCount: 0, metaCustom: customizedObjectDataStore });
+                } else {
+                    databaseCandidates[workingIdx].name = name;
+                    databaseCandidates[workingIdx].faculty = fac;
+                    databaseCandidates[workingIdx].img = computedImg;
+                    databaseCandidates[workingIdx].metaCustom = customizedObjectDataStore;
+                }
+
+                resetCandidateInputsFormsFields();
+                executeGlobalUIRenderPipeline();
+                toggleSubTabs('Cand', 'List');
+            });
+        }
+
+        function editCandidateModel(index) {
+            let targetedObj = databaseCandidates[index];
+            document.getElementById('editCandIdx').value = index;
+            document.getElementById('candName').value = targetedObj.name;
+            document.getElementById('candFaculty').value = targetedObj.faculty;
+            document.getElementById('candFormHeaderTitle').innerText = "✏️ Edit Candidate Data Records";
+            
+            // Repopulate extended extra custom attributes values safely
+            schemaCustomFieldsRegister.Candidate.forEach(field => {
+                if(targetedObj.metaCustom && targetedObj.metaCustom[field.key]) {
+                    document.getElementById(`dynCandField_${field.key}`).value = targetedObj.metaCustom[field.key];
+                }
+            });
+            toggleSubTabs('Cand', 'Form');
+        }
+
+        function deleteCandidateModel(index) {
+            if(sessionStorageActiveUserRole === 'auditor') return;
+            let interceptedRecord = databaseCandidates.splice(index, 1)[0];
+            databaseTrashBinVault.push({ type: 'Candidate', labelName: interceptedRecord.name, datasetPayload: interceptedRecord });
+            executeGlobalUIRenderPipeline();
+        }
+
+        function resetCandidateInputsFormsFields() {
+            document.getElementById('editCandIdx').value = "-1";
+            document.getElementById('candName').value = "";
+            document.getElementById('candFaculty').value = "";
+            document.getElementById('candImageFile').value = "";
+            document.getElementById('candFormHeaderTitle').innerText = "Register New Candidate Profile";
+            schemaCustomFieldsRegister.Candidate.forEach(field => {
+                document.getElementById(`dynCandField_${field.key}`).value = "";
+            });
+        }
+
+        // Strict Sequence Iteration Engine Logic
+        function parseComputeNextExpectedVoterIdSequenceString() {
+            let maxSequenceNum = databaseVoters.reduce((runningMax, currentVoterNode) => {
+                let parsedInt = parseInt(currentVoterNode.studentId);
+                return parsedInt > runningMax ? parsedInt : runningMax;
+            }, 0);
+            let absoluteNext = maxSequenceNum + 1;
+            return String(absoluteNext).padStart(6, '0');
+        }
+
+        function commitVoterData() {
+            if(sessionStorageActiveUserRole === 'auditor') { alert("Access Denied: ReadOnly account permissions rule."); return; }
+            let user = document.getElementById('voterUsername').value.trim();
+            let pass = document.getElementById('voterPassword').value.trim();
+            let targetId = document.getElementById('voterSequenceId').value.trim();
+            let pDate = document.getElementById('voterProdDate').value;
+            let eDate = document.getElementById('voterExpDate').value;
+            let workingIdx = parseInt(document.getElementById('editVoterIdx').value);
+
+            if(!user || !pass || !targetId || !pDate || !eDate) { alert("Form Error: Fill required core entries."); return; }
+
+            // Apply sequence enforcement checks constraint validation rules
+            let strictlyExpected = parseComputeNextExpectedVoterIdSequenceString();
+            if(workingIdx === -1 && targetId !== strictlyExpected) {
+                alert(`⛔ Strict Sequence Fault: Specified Student ID deviates from architectural pipeline expectation pattern! Next authorized numerical serial pointer code is explicitly: ${strictlyExpected}`);
+                return;
+            }
+
+            let customizedVoterStore = {};
+            schemaCustomFieldsRegister.Voter.forEach(field => {
+                customizedVoterStore[field.key] = document.getElementById(`dynVoterField_${field.key}`).value;
+            });
+
+            if(workingIdx === -1) {
+                databaseVoters.push({ username: user, password: pass, studentId: targetId, prodDate: pDate, expDate: eDate, votedRoundToken: 0, metaCustom: customizedVoterStore });
+            } else {
+                databaseVoters[workingIdx].username = user;
+                databaseVoters[workingIdx].password = pass;
+                databaseVoters[workingIdx].studentId = targetId;
+                databaseVoters[workingIdx].prodDate = pDate;
+                databaseVoters[workingIdx].expDate = eDate;
+                databaseVoters[workingIdx].metaCustom = customizedVoterStore;
+            }
+
+            resetVoterInputsFormsFields();
+            executeGlobalUIRenderPipeline();
+            toggleSubTabs('Voter', 'List');
+        }
+
+        function editVoterModel(index) {
+            let targetedObj = databaseVoters[index];
+            document.getElementById('editVoterIdx').value = index;
+            document.getElementById('voterUsername').value = targetedObj.username;
+            document.getElementById('voterPassword').value = targetedObj.password;
+            document.getElementById('voterSequenceId').value = targetedObj.studentId;
+            document.getElementById('voterProdDate').value = targetedObj.prodDate;
+            document.getElementById('voterExpDate').value = targetedObj.expDate;
+            document.getElementById('voterFormHeaderTitle').innerText = "✏️ Edit Voter Security Profile";
+
+            schemaCustomFieldsRegister.Voter.forEach(field => {
+                if(targetedObj.metaCustom && targetedObj.metaCustom[field.key]) {
+                    document.getElementById(`dynVoterField_${field.key}`).value = targetedObj.metaCustom[field.key];
+                }
+            });
+            toggleSubTabs('Voter', 'Form');
+        }
+
+        function deleteVoterModel(index) {
+            if(sessionStorageActiveUserRole === 'auditor') return;
+            let interceptedRecord = databaseVoters.splice(index, 1)[0];
+            databaseTrashBinVault.push({ type: 'Voter', labelName: interceptedRecord.username, datasetPayload: interceptedRecord });
+            executeGlobalUIRenderPipeline();
+        }
+
+        function resetVoterInputsFormsFields() {
+            document.getElementById('editVoterIdx').value = "-1";
+            document.getElementById('voterUsername').value = "";
+            document.getElementById('voterPassword').value = "";
+            let nextValidSequenceId = parseComputeNextExpectedVoterIdSequenceString();
+            document.getElementById('voterSequenceId').value = nextValidSequenceId;
+            document.getElementById('voterProdDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('voterExpDate').value = "";
+            document.getElementById('voterFormHeaderTitle').innerText = "Register Digital Voter Identity";
+            schemaCustomFieldsRegister.Voter.forEach(field => {
+                document.getElementById(`dynVoterField_${field.key}`).value = "";
+            });
+        }
+
+        // Lockable Controls Framework & Round Shifters
+        function commitAndLockElectionTime() {
+            let currentSelectedValue = document.getElementById('configDeadlineTimestamp').value;
+            if(!currentSelectedValue) { alert("Timeline Error: Enter valid timestamp point values."); return; }
+
+            activeElectionDeadlineTimestamp = currentSelectedValue;
+            isConfigTimeLocked = true;
+            evaluateLockInterfaceVisualsState();
+            initializeCountdownClockThread();
+        }
+
+        function breakSecurityLockTimeConfig() {
+            isConfigTimeLocked = false;
+            evaluateLockInterfaceVisualsState();
+        }
+
+        function evaluateLockInterfaceVisualsState() {
+            document.getElementById('configDeadlineTimestamp').disabled = isConfigTimeLocked;
+            document.getElementById('btnLockTimeConfig').style.display = isConfigTimeLocked ? 'none' : 'inline-flex';
+            document.getElementById('btnUnlockTimeConfig').style.display = isConfigTimeLocked ? 'inline-flex' : 'none';
+            document.getElementById('labelTimeLockOverlayStatus').style.display = isConfigTimeLocked ? 'block' : 'none';
+        }
+
+        function initializeCountdownClockThread() {
+            if(countdownClockThreadReference) clearInterval(countdownClockThreadReference);
+            
+            countdownClockThreadReference = setInterval(() => {
+                if(!activeElectionDeadlineTimestamp) { clearInterval(countdownClockThreadReference); return; }
+                
+                let epochNow = new Date().getTime();
+                let epochEnd = new Date(activeElectionDeadlineTimestamp).getTime();
+
+                if(epochNow >= epochEnd) {
+                    clearInterval(countdownClockThreadReference);
+                    executeAutomaticEvaluationPipelineEngine();
+                }
+            }, 1000);
+        }
+
+        function forceTerminateActiveRoundTimeline() {
+            if(sessionStorageActiveUserRole === 'auditor') return;
+            if(confirm("Confirm Protocol Action: Force immediate closure of active round metrics without waiting countdown clock?")) {
+                document.getElementById('systemNotificationBox').style.display = 'block';
+                document.getElementById('systemNotificationBox').innerText = `⚠️ System Alert: Manager early terminated Timeline Round ${activeSystemRoundTracker} metrics structure manually.`;
+                clearInterval(countdownClockThreadReference);
+                executeAutomaticEvaluationPipelineEngine();
+            }
+        }
+
+        function executeAutomaticEvaluationPipelineEngine() {
+            if(databaseCandidates.length === 0) return;
+
+            // Compute array sorting parameters by vote quantities metrics
+            let sortedCandidatesMap = [...databaseCandidates].sort((alpha, beta) => beta.voteCount - alpha.voteCount);
+            let absoluteMaxVotesObtained = sortedCandidatesMap[0].voteCount;
+            let arrayTiedLeaderNodes = sortedCandidatesMap.filter(cand => cand.voteCount === absoluteMaxVotesObtained);
+
+            // Condition A: Single Candidate Dominates or all have 0 votes
+            if(arrayTiedLeaderNodes.length === 1 || absoluteMaxVotesObtained === 0) {
+                alert(`🏁 Ultimate Election Concluded: Candidate profile "${sortedCandidatesMap[0].name}" declared winner with ${sortedCandidatesMap[0].voteCount} aggregate votes metrics structural standing!`);
+                // Archive state: Move candidates database nodes to trash bin but retain logs
+                databaseCandidates.forEach(node => databaseTrashBinVault.push({ type: 'ConcludedElectionArchive', labelName: node.name, datasetPayload: node }));
+                databaseCandidates = [];
+                executeGlobalUIRenderPipeline();
+            } else {
+                // Condition B: Multiple Tied Leaders Require Round Extension Shifts Shifting
+                activeSystemRoundTracker++;
+                // Automatic system re-writing parameters data state: Retain only the tied candidates nodes with reset counters
+                databaseCandidates = arrayTiedLeaderNodes.map(leader => ({
+                    name: leader.name,
+                    faculty: leader.faculty,
+                    img: leader.img,
+                    voteCount: 0,
+                    metaCustom: leader.metaCustom
+                }));
+
+                alert(`🔄 Round Transition Action triggered automatically! Tie detected at ${absoluteMaxVotesObtained} votes. Proceeding to Round ${activeSystemRoundTracker} with ${databaseCandidates.length} filtered leading candidates items.`);
+                
+                activeElectionDeadlineTimestamp = "";
+                isConfigTimeLocked = false;
+                evaluateLockInterfaceVisualsState();
+                executeGlobalUIRenderPipeline();
+            }
+        }
+
+        // Voter Ballot Casting Frontend Panel Repurposing Screen
+        function executeVoterBallotCastingConsoleView(voterObjRef) {
+            let topNavbarNode = document.getElementById('appNavbar');
+            topNavbarNode.style.display = 'flex';
+            topNavbarNode.innerHTML = `<div class="brand-title">BALLOT TERMINAL (ROUND ${activeSystemRoundTracker})</div> <div style="font-weight:700; color:var(--success);">Voter Identity: ${voterObjRef.username}</div>`;
+            
+            navigateToActiveScreen('viewDashboard');
+            
+            let barParentBox = document.getElementById('dashboardLiveProgressArea');
+            barParentBox.innerHTML = `<h3 style="margin-bottom:15px; color:#fff;">Select single candidate choice below to register ballot weight securely:</h3>`;
+
+            // If an election is already archived, view results panel configuration instead
+            if(databaseCandidates.length === 0) {
+                barParentBox.innerHTML = `<h3>No active ballot running. Election is completed or not provisioned. Look standings directory.</h3>`;
+                return;
+            }
+
+            databaseCandidates.forEach((cnd, indexPointer) => {
+                barParentBox.innerHTML += `
+                    <div class="profile-card" style="display:inline-block; width:290px; margin:12px; border:2px solid rgba(255,255,255,0.05); text-align:center;">
+                        <img src="${cnd.img}">
+                        <div class="profile-info">
+                            <div class="profile-name">${cnd.name}</div>
+                            <div class="profile-meta">${cnd.faculty}</div>
+                            <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="commitDirectSecureBallotVoteVote(${indexPointer}, '${voterObjRef.username}')">Cast Secure Vote ✓</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function commitDirectSecureBallotVoteVote(candIndex, stringVoterUsername) {
+            let targetVoterNode = databaseVoters.find(vt => vt.username === stringVoterUsername);
+            databaseCandidates[candIndex].voteCount++;
+            targetVoterNode.votedRoundToken = activeSystemRoundTracker;
+            alert("🎉 Transaction Confirmed: Your structured ballot choice has been logged to ledger nodes securely.");
+            logoutSession();
+        }
+
+        // Dynamic Schema Extended Field Injections System
+        function injectNewDynamicMetadataFieldSchema() {
+            let targetClass = document.getElementById('schemaTargetEntity').value;
+            let labelText = document.getElementById('schemaFieldName').value.trim();
+            let formatType = document.getElementById('schemaFieldType').value;
+
+            if(!labelText) { alert("Schema Input Error: Specification key cannot be empty empty."); return; }
+
+            let cleanKeyString = labelText.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+
+            // Guard duplicates configurations entries
+            if(schemaCustomFieldsRegister[targetClass].some(el => el.key === cleanKeyString)) {
+                alert("Schema Conflict Error: Key structure already injected.");
+                return;
+            }
+
+            schemaCustomFieldsRegister[targetClass].push({ label: labelText, key: cleanKeyString, type: formatType });
+            document.getElementById('schemaFieldName').value = "";
+            
+            rebuildDynamicFormsInputsElementsOnDOM();
+            alert(`Schema successfully modified: Appended ${labelText} structure field layout to ${targetClass} entity.`);
+        }
+
+        function rebuildDynamicFormsInputsElementsOnDOM() {
+            // 1. Rebuild Candidate UI Form Injections Row
+            let candContainer = document.getElementById('customFieldsCandContainer');
+            candContainer.innerHTML = "";
+            schemaCustomFieldsRegister.Candidate.forEach(field => {
+                candContainer.innerHTML += `
+                    <div class="form-group">
+                        <label>${field.label} (Custom Metadata Row)</label>
+                        ${field.type === 'textarea' ? 
+                          `<textarea id="dynCandField_${field.key}" rows="3"></textarea>` : 
+                          `<input type="${field.type}" id="dynCandField_${field.key}">`}
+                    </div>
+                `;
+            });
+
+            // 2. Rebuild Voter UI Form Injections Row
+            let voterContainer = document.getElementById('customFieldsVoterContainer');
+            voterContainer.innerHTML = "";
+            schemaCustomFieldsRegister.Voter.forEach(field => {
+                voterContainer.innerHTML += `
+                    <div class="form-group">
+                        <label>${field.label} (Custom Metadata Row)</label>
+                        ${field.type === 'textarea' ? 
+                          `<textarea id="dynVoterField_${field.key}" rows="3"></textarea>` : 
+                          `<input type="${field.type}" id="dynVoterField_${field.key}">`}
+                    </div>
+                `;
+            });
+        }
+
+        // Bulk Actions array management helpers
+        function toggleMassCheckboxGroup(groupClassIdentifier, sourceMasterNode) {
+            document.querySelectorAll(`.${groupClassIdentifier}`).forEach(chkNode => chkNode.checked = sourceMasterNode.checked);
+        }
+
+        function deleteSelectedBulkGroup(groupClassIdentifier) {
+            if(sessionStorageActiveUserRole === 'auditor') return;
+            let verifiedCheckedNodes = document.querySelectorAll(`.${groupClassIdentifier}:checked`);
+            if(verifiedCheckedNodes.length === 0) { alert("Selection Matrix: Empty arrays targeted."); return; }
+
+            if(confirm(`Security confirmation statement: Purge targeted ${verifiedCheckedNodes.length} data record nodes down to vault bin?`)) {
+                let mappedSortedIndicesArray = Array.from(verifiedCheckedNodes).map(box => parseInt(box.dataset.indexPointerVal)).sort((al, bt) => bt - al);
+                
+                mappedSortedIndicesArray.forEach(idxElement => {
+                    if(groupClassIdentifier === 'candGroup') {
+                        let intercepted = databaseCandidates.splice(idxElement, 1)[0];
+                        databaseTrashBinVault.push({ type: 'Candidate', labelName: intercepted.name, datasetPayload: intercepted });
+                    } else {
+                        let intercepted = databaseVoters.splice(idxElement, 1)[0];
+                        databaseTrashBinVault.push({ type: 'Voter', labelName: intercepted.username, datasetPayload: intercepted });
+                    }
+                });
+                executeGlobalUIRenderPipeline();
+            }
+        }
+
+        function executeMassDelete(entityTargetStringClass) {
+            if(sessionStorageActiveUserRole === 'auditor') return;
+            if(confirm(`Absolute Data Purge Warning: Delete entire records map belonging to ${entityTargetStringClass} database array layer?`)) {
+                if(entityTargetStringClass === 'Candidates') {
+                    databaseCandidates.forEach(c => databaseTrashBinVault.push({ type: 'Candidate', labelName: c.name, datasetPayload: c }));
+                    databaseCandidates = [];
+                } else {
+                    databaseVoters.forEach(v => databaseTrashBinVault.push({ type: 'Voter', labelName: v.username, datasetPayload: v }));
+                    databaseVoters = [];
+                }
+                executeGlobalUIRenderPipeline();
+            }
+        }
+
+        function restoreVaultIsolatedRecordItem(vaultIndexId) {
+            let interceptedVaultNode = databaseTrashBinVault.splice(vaultIndexId, 1)[0];
+            if(interceptedVaultNode.type === 'Candidate') {
+                databaseCandidates.push(interceptedVaultNode.datasetPayload);
+            } else if(interceptedVaultNode.type === 'Voter') {
+                databaseVoters.push(interceptedVaultNode.datasetPayload);
+            }
+            executeGlobalUIRenderPipeline();
+        }
+
+        // Global UI Render Pipeline Engine
+        function executeGlobalUIRenderPipeline() {
+            // Update Text Nodes indicators
+            document.getElementById('dashRoundLabel').innerText = `Current Timeline Track: Round ${activeSystemRoundTracker}`;
+            document.getElementById('lblTelemetryTotalVoters').innerText = databaseVoters.length;
+            
+            let expectedNextIdStr = parseComputeNextExpectedVoterIdSequenceString();
+            document.getElementById('lblTelemetryNextId').innerText = expectedNextIdStr;
+            if(!isConfigTimeLocked) document.getElementById('voterSequenceId').value = expectedNextIdStr;
+
+            // 1. Render Live Dashboard Progress Bars Graphic Output
+            let progressBoxNode = document.getElementById('dashboardLiveProgressArea');
+            progressBoxNode.innerHTML = "";
+            let accumulatedTotalVotesWeightCount = databaseCandidates.reduce((sum, current) => sum + current.voteCount, 0);
+
+            databaseCandidates.forEach(candObj => {
+                let computedPctMetric = accumulatedTotalVotesWeightCount > 0 ? Math.round((candObj.voteCount / accumulatedTotalVotesWeightCount) * 100) : 0;
+                progressBoxNode.innerHTML += `
+                    <div class="analytics-bar-row">
+                        <div class="bar-flex-header">
+                            <span><b>${candObj.name}</b> (${candObj.faculty})</span>
+                            <span>${candObj.voteCount} Votes casted (${computedPctMetric}%)</span>
+                        </div>
+                        <div class="bar-outer"><div class="bar-inner" style="width: ${computedPctMetric}%;"></div></div>
+                    </div>
+                `;
+            });
+
+            // 2. Render Telemetry Cards Grid Summary Stats Panel
+            let countersBoxNode = document.getElementById('dashboardCounterCards');
+            countersBoxNode.innerHTML = `
+                <div style="background:rgba(255,255,255,0.02); padding:15px; border-radius:10px; border:1px solid var(--border);">
+                    <div style="color:var(--text-muted); font-size:12px; font-weight:600;">AGGREGATE REGISTERED CANDIDATES</div>
+                    <div style="font-size:24px; font-weight:800; margin-top:5px;">${databaseCandidates.length}</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); padding:15px; border-radius:10px; border:1px solid var(--border);">
+                    <div style="color:var(--text-muted); font-size:12px; font-weight:600;">AGGREGATE LOGGED VOTES SUM</div>
+                    <div style="font-size:24px; font-weight:800; margin-top:5px; color:var(--primary);">${accumulatedTotalVotesWeightCount}</div>
+                </div>
+            `;
+
+            // 3. Render Candidate Profiles Grid Matrix Display Output
+            let candGridContainer = document.getElementById('panelCandList');
+            candGridContainer.innerHTML = "";
+            databaseCandidates.forEach((cElement, cIdx) => {
+                let dynamicRowsHtml = "";
+                for (let key in cElement.metaCustom) {
+                    dynamicRowsHtml += `<div class="profile-meta" style="text-transform: capitalize;">${key.replace('_',' ')}: <b>${cElement.metaCustom[key]}</b></div>`;
+                }
+
+                candGridContainer.innerHTML += `
+                    <div class="profile-card">
+                        <img src="${cElement.img}">
+                        <div class="profile-info">
+                            <div class="profile-name">${cElement.name}</div>
+                            <div class="profile-meta">Dept: <b>${cElement.faculty}</b></div>
+                            ${dynamicRowsHtml}
+                            <div style="display:flex; gap:8px; margin-top:15px;">
+                                <button class="btn btn-warning btn-sm" style="padding:6px 12px; font-size:12px;" onclick="editCandidateModel(${cIdx})">Edit</button>
+                                <button class="btn btn-danger btn-sm" style="padding:6px 12px; font-size:12px;" onclick="deleteCandidateModel(${cIdx})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 4. Render Voter Identities Profiles Grid Display Output
+            let voterGridContainer = document.getElementById('panelVoterList');
+            voterGridContainer.innerHTML = "";
+            databaseVoters.forEach((vElement, vIdx) => {
+                let statusLabelNode = vElement.votedRoundToken === activeSystemRoundTracker ? `<span style="color:var(--success)">✓ Balloted Ledger Checked</span>` : `<span style="color:var(--text-muted)">⏳ Pending Action</span>`;
+                
+                let dynamicRowsHtml = "";
+                for (let key in vElement.metaCustom) {
+                    dynamicRowsHtml += `<div class="profile-meta" style="text-transform: capitalize;">${key.replace('_',' ')}: <b>${vElement.metaCustom[key]}</b></div>`;
+                }
+
+                voterGridContainer.innerHTML += `
+                    <div class="profile-card">
+                        <div class="profile-info">
+                            <div class="profile-name">${vElement.username}</div>
+                            <div class="profile-meta">Strict Serial ID: <code style="color:var(--accent); font-weight:700;">${vElement.studentId}</code></div>
+                            <div class="profile-meta">Timeline Bounds: <small>${vElement.prodDate} to ${vElement.expDate}</small></div>
+                            <div class="profile-meta">Status: ${statusLabelNode}</div>
+                            ${dynamicRowsHtml}
+                            <div style="display:flex; gap:8px; margin-top:15px;">
+                                <button class="btn btn-warning btn-sm" style="padding:6px 12px; font-size:12px;" onclick="editVoterModel(${vIdx})">Edit</button>
+                                <button class="btn btn-danger btn-sm" style="padding:6px 12px; font-size:12px;" onclick="deleteVoterModel(${vIdx})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 5. Render Settings Tables Rows Components
+            let bulkCandBody = document.getElementById('tableBulkCandidatesBody'); bulkCandBody.innerHTML = "";
+            databaseCandidates.forEach((c, idx) => {
+                bulkCandBody.innerHTML += `<tr><td><input type="checkbox" class="candGroup" data-index-pointer-val="${idx}"></td><td><b>${c.name}</b></td><td><button class="btn btn-danger btn-sm" style="padding:4px 8px; font-size:11px;" onclick="deleteCandidateModel(${idx})">Purge</button></td></tr>`;
+            });
+
+            let bulkVoterBody = document.getElementById('tableBulkVotersBody'); bulkVoterBody.innerHTML = "";
+            databaseVoters.forEach((v, idx) => {
+                bulkVoterBody.innerHTML += `<tr><td><input type="checkbox" class="voterGroup" data-index-pointer-val="${idx}"></td><td><b>${v.username}</b> (ID: ${v.studentId})</td><td><button class="btn btn-danger btn-sm" style="padding:4px 8px; font-size:11px;" onclick="deleteVoterModel(${idx})">Purge</button></td></tr>`;
+            });
+
+            // 6. Render Trash Vault Bin Table Component Records
+            let trashBinBody = document.getElementById('tableTrashBinVaultBody'); trashBinBody.innerHTML = "";
+            databaseTrashBinVault.forEach((tItem, tIdx) => {
+                trashBinBody.innerHTML += `
+                    <tr>
+                        <td><span style="background:rgba(255,255,255,0.04); padding:4px 8px; border-radius:4px; font-size:12px;">${tItem.type}</span></td>
+                        <td><b>${tItem.labelName}</b></td>
+                        <td><button class="btn btn-success btn-sm" style="padding:4px 10px; font-size:12px;" onclick="restoreVaultIsolatedRecordItem(${tIdx})">Restore Object ♻️</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Update Administration Account Credentials Framework
+        function updatePrimaryManagerAccountCredentials() {
+            let email = document.getElementById('inputActiveMgrEmail').value.trim();
+            let pass = document.getElementById('inputActiveMgrPass').value.trim();
+            if(!email || !pass) return;
+            authorizedStaffAccounts[0].email = email;
+            authorizedStaffAccounts[0].pass = pass;
+            alert("Security Log: Primary core account credentials structure updated safely.");
+        }
+
+        function provisionNewStaffAuthorizedAccount() {
+            let selectedRole = document.getElementById('selectNewRoleType').value;
+            let targetUser = document.getElementById('inputNewStaffUser').value.trim();
+            let targetPass = document.getElementById('inputNewStaffPass').value.trim();
+
+            if(!targetUser || !targetPass) { alert("Authorization Error: Entry metrics incomplete."); return; }
+            authorizedStaffAccounts.push({ email: targetUser, pass: targetPass, role: selectedRole });
+            
+            alert(`Account Provisioned: Added user matching authorization class "${selectedRole}" into access lists.`);
+            document.getElementById('inputNewStaffUser').value = "";
+            document.getElementById('inputNewStaffPass').value = "";
+        }
+
+        // Multitasking Notebook Extension Tools Logic Methods
+        function triggerNoteModalWorkflow(commandMode) {
+            let workspaceWindow = document.getElementById('noteWorkspaceActiveWindow');
+            let directoryVault = document.getElementById('noteDirectoryModalVault');
+
+            if(commandMode === 'New') {
+                workspaceWindow.style.display = 'block';
+                directoryVault.style.display = 'none';
+                document.getElementById('txtActiveNoteTitle').value = "";
+                document.getElementById('txtActiveNoteContent').value = "";
+            } else {
+                directoryVault.style.display = 'block';
+                workspaceWindow.style.display = 'none';
+                
+                let listUlNode = document.getElementById('noteDirectoryListContainer');
+                listUlNode.innerHTML = "";
+                
+                for (let keyDocName in systemNotesDiskStorage) {
+                    listUlNode.innerHTML += `<li style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items:center;">
+                        <span>📄 <b>${keyDocName}</b></span>
+                        <button class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="loadIsolatedNoteDocumentTextStreamToWorkspace('${keyDocName}')">Load Window</button>
+                    </li>`;
+                }
+                if(Object.keys(systemNotesDiskStorage).length === 0) {
+                    listUlNode.innerHTML = `<li style="color:var(--text-muted); font-size:13px;">Directory sector is currently blank.</li>`;
+                }
+            }
+        }
+
+        function saveActiveNotebookWindowToDisk() {
+            let docNameKey = document.getElementById('txtActiveNoteTitle').value.trim();
+            let docStreamText = document.getElementById('txtActiveNoteContent').value;
+
+            if(!docNameKey) { alert("Notebook File Error: Window name must be specified."); return; }
+            systemNotesDiskStorage[docNameKey] = docStreamText;
+            alert("Storage Pipeline: Document memory blocks state written to virtual disc filesystem.");
+            document.getElementById('noteWorkspaceActiveWindow').style.display = 'none';
+        }
+
+        function loadIsolatedNoteDocumentTextStreamToWorkspace(docNameKey) {
+            document.getElementById('noteWorkspaceActiveWindow').style.display = 'block';
+            document.getElementById('noteDirectoryModalVault').style.display = 'none';
+            document.getElementById('txtActiveNoteTitle').value = docNameKey;
+            document.getElementById('txtActiveNoteContent').value = systemNotesDiskStorage[docNameKey];
+        }
+
+        // Matrix Calculator Component Arithmetic Logic Methods
+        function clearCalculatorDisplay() { document.getElementById('calcDisplay').value = "0"; }
+        function pushCalculatorToken(charToken) {
+            let d = document.getElementById('calcDisplay');
+            if(d.value === "0") d.value = charToken;
+            else d.value += charToken;
+        }
+        function executeCalculatorCompute() {
+            let d = document.getElementById('calcDisplay');
+            try { d.value = eval(d.value); } catch(err) { d.value = "Error Matrix Parsing"; }
+        }
+
+        function scrollToPanel(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function logoutSession() {
+            // Automatic structural reset variables state memory data to secure identity anonymity
+            sessionStorageActiveUserRole = null;
+            document.getElementById('appNavbar').style.display = 'none';
+            document.getElementById('loginUser').value = "";
+            document.getElementById('loginPass').value = "";
+            navigateToActiveScreen('viewLogin');
+        }
+    </script>
+</body>
+</html>
